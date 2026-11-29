@@ -12,7 +12,7 @@ import { loadState, saveState, storageMode } from './store.js';
 
 const fmt = (n) => (n === null || n === undefined ? '—' : Number(n).toLocaleString('en-IN'));
 const inr = (n) => (n === null || n === undefined ? '—' : `₹${fmt(n)}`);
-const LINE_COLORS = ['#c0392b', '#A87B1F', '#2f6b5e', '#f59e0b', '#a78bfa', '#94a3b8', '#e879f9'];
+const LINE_COLORS = ['#A87B1F', '#3a3226', '#2f6b5e', '#f59e0b', '#a78bfa', '#94a3b8', '#e879f9'];
 const tooltipStyle = { backgroundColor: '#ffffff', border: '1px solid #e5e7eb', borderRadius: 8, fontSize: 12, color: '#111827' };
 
 function verdictStyle(v = '') {
