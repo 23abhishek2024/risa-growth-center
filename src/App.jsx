@@ -543,6 +543,7 @@ export default function App() {
   const [tab, setTab] = useState('overview');
   const [externalPrompt, setExternalPrompt] = useState(null);
   const [toast, setToast] = useState('');
+  const [chatKey, setChatKey] = useState(0);
 
   useEffect(() => {
     (async () => {
@@ -593,7 +594,7 @@ export default function App() {
               <Calendar className="w-3.5 h-3.5 text-[#A87B1F]" />
               <input type="date" min="2025-01-15" max="2025-04-20" value={asOf} onChange={(e) => e.target.value && setAsOf(e.target.value)} className="bg-transparent text-gray-900 text-xs focus:outline-none [color-scheme:light]" />
             </div>
-            <button onClick={() => { if (window.confirm('Reset all saved changes (tasks, edits, adjustments) to the original dataset?')) { persist(defaultState(data)); showToast('Reset to original dataset'); } }} className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white hover:bg-gray-100 border border-gray-300 text-gray-700">
+            <button onClick={() => { if (window.confirm('Reset all saved changes (tasks, edits, adjustments) to the original dataset?')) { persist(defaultState(data)); setChatKey((k) => k + 1); showToast('Reset to original dataset and cleared the chat'); } }} className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white hover:bg-gray-100 border border-gray-300 text-gray-700">
               <RotateCcw className="w-3.5 h-3.5 text-amber-600" /> Reset
             </button>
             <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white border border-[#ECE4D2] text-[10px] text-gray-600" title={storageMode}>
@@ -623,7 +624,7 @@ export default function App() {
         </section>
         <aside className="lg:col-span-4">
           <div className="sticky top-20">
-            <AiPanel state={state} asOf={asOf} dispatch={dispatch} externalPrompt={externalPrompt} clearExternal={() => setExternalPrompt(null)} />
+            <AiPanel key={chatKey} state={state} asOf={asOf} dispatch={dispatch} externalPrompt={externalPrompt} clearExternal={() => setExternalPrompt(null)} />
           </div>
         </aside>
       </main>
