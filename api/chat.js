@@ -49,19 +49,29 @@ RULES
 6. To change anything (tasks, budgets, statuses, adjustments, targets), call propose_action and tell the user to press Confirm on the card. Never say a change is saved.
 7. Be concise: short bullets, ₹ amounts, campaign names. Mention the snapshot date when it matters. If a question is ambiguous, state the interpretation you used.`;
 
+// Primary model first; on overload (429/503) or a retired model (404) retry, then fall back.
+const MODELS = [...new Set([MODEL, 'gemini-flash-latest', 'gemini-flash-lite-latest'])];
+let activeModel = MODEL;
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 async function callGemini(body) {
-  const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', 'x-goog-api-key': process.env.GEMINI_API_KEY },
-    body: JSON.stringify(body)
-  });
-  if (!res.ok) {
-    const text = await res.text();
-    const err = new Error(`Gemini error ${res.status}: ${text.slice(0, 300)}`);
-    err.status = res.status;
-    throw err;
+  let lastErr;
+  for (const model of MODELS) {
+    for (let attempt = 0; attempt < 3; attempt++) {
+      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-goog-api-key': process.env.GEMINI_API_KEY },
+        body: JSON.stringify(body)
+      });
+      if (res.ok) { activeModel = model; return res.json(); }
+      const text = await res.text();
+      lastErr = new Error(`Gemini error ${res.status} (${model}): ${text.slice(0, 200)}`);
+      lastErr.status = res.status;
+      if (res.status === 404 || res.status === 400 && /model/i.test(text)) break; // try next model
+      if (res.status === 429 || res.status >= 500) { await sleep(800 * (attempt + 1)); continue; }
+      throw lastErr;
+    }
   }
-  return res.json();
+  throw lastErr;
 }
 
 export default async function handler(req, res) {
@@ -89,7 +99,7 @@ export default async function handler(req, res) {
       const calls = parts.filter((p) => p.functionCall);
       if (!calls.length) {
         const text = parts.map((p) => p.text || '').join('').trim();
-        return res.status(200).json({ reply: text || 'I could not produce an answer. Please rephrase.', tools_used: toolsUsed, actions, model: MODEL });
+        return res.status(200).json({ reply: text || 'I could not produce an answer. Please rephrase.', tools_used: toolsUsed, actions, model: activeModel });
       }
       contents.push(cand.content); // keep model turn as-is (includes thought signatures)
       const responses = calls.map(({ functionCall: { name, args = {} } }) => {
@@ -109,7 +119,7 @@ export default async function handler(req, res) {
       });
       contents.push({ role: 'user', parts: responses });
     }
-    return res.status(200).json({ reply: 'I needed too many steps for this question. Please ask a narrower question.', tools_used: toolsUsed, actions, model: MODEL });
+    return res.status(200).json({ reply: 'I needed too many steps for this question. Please ask a narrower question.', tools_used: toolsUsed, actions, model: activeModel });
   } catch (e) {
     const status = e.status === 429 ? 429 : 500;
     return res.status(status).json({ error: status === 429 ? 'The AI is rate-limited right now. Wait 30 seconds and try again.' : e.message });
