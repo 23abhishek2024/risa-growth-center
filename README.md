@@ -128,7 +128,7 @@ npm run dev                  # UI (the AI panel needs the serverless API: use `v
 npm run test:engine          # prints all key numbers from the real data
 python3 scripts/build_data.py scripts/attendee.xlsx public/data.json   # rebuild data
 ```
-Vercel env vars: `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `GEMINI_API_KEY` (optional `GEMINI_MODEL`, default `gemini-2.5-flash`). Run `supabase.sql` once in the Supabase SQL editor.
+Vercel env vars: `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `GEMINI_API_KEY` (optional `GEMINI_MODEL`, default `gemini-3.8-flash`). Run `supabase.sql` once in the Supabase SQL editor.
 
 ## 9. Tools used
 

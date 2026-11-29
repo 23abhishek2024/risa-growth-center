@@ -8,7 +8,7 @@ import { runTool, DATA_LIMITS } from '../src/engine.js';
 let DATA = null;
 const loadData = () => (DATA ||= JSON.parse(fs.readFileSync(path.join(process.cwd(), 'public', 'data.json'), 'utf8')));
 
-const MODEL = process.env.GEMINI_MODEL || 'gemini-2.5-flash';
+const MODEL = process.env.GEMINI_MODEL || 'gemini-3.8-flash';
 const ACTION_TYPES = ['create_task', 'update_task', 'set_campaign_status', 'set_campaign_budget', 'set_campaign_owner', 'add_adjustment', 'add_campaign', 'update_target'];
 
 const asOfParam = { as_of: { type: 'string', description: 'Snapshot date YYYY-MM-DD (end of day IST). Omit to use the date selected in the app.' } };
