@@ -8,7 +8,7 @@ import { runTool, DATA_LIMITS } from '../src/engine.js';
 let DATA = null;
 const loadData = () => (DATA ||= JSON.parse(fs.readFileSync(path.join(process.cwd(), 'public', 'data.json'), 'utf8')));
 
-const MODEL = process.env.GEMINI_MODEL || 'gemini-3.8-flash';
+const MODEL = process.env.GEMINI_MODEL || 'gemini-flash-lite-latest';
 const ACTION_TYPES = ['create_task', 'update_task', 'set_campaign_status', 'set_campaign_budget', 'set_campaign_owner', 'add_adjustment', 'add_campaign', 'update_target'];
 
 const asOfParam = { as_of: { type: 'string', description: 'Snapshot date YYYY-MM-DD (end of day IST). Omit to use the date selected in the app.' } };
@@ -50,7 +50,7 @@ RULES
 7. Be concise: short bullets, ₹ amounts, campaign names. Mention the snapshot date when it matters. If a question is ambiguous, state the interpretation you used.`;
 
 // Primary model first; on overload (429/503) or a retired model (404) retry, then fall back.
-const MODELS = [...new Set([MODEL, 'gemini-flash-latest', 'gemini-flash-lite-latest'])];
+const MODELS = [...new Set([MODEL, 'gemini-3.8-flash'])];
 let activeModel = MODEL;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 async function callGemini(body) {
@@ -60,8 +60,9 @@ async function callGemini(body) {
       const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'x-goog-api-key': process.env.GEMINI_API_KEY },
-        body: JSON.stringify(body)
-      });
+        body: JSON.stringify(body),
+        signal: AbortSignal.timeout(20000)
+      }).catch((e) => ({ ok: false, status: 504, text: async () => `timeout: ${e.message}` }));
       if (res.ok) { activeModel = model; return res.json(); }
       const text = await res.text();
       lastErr = new Error(`Gemini error ${res.status} (${model}): ${text.slice(0, 200)}`);
@@ -87,7 +88,7 @@ export default async function handler(req, res) {
     const toolsUsed = [];
     const actions = [];
 
-    for (let round = 0; round < 8; round++) {
+    for (let round = 0; round < 6; round++) {
       const out = await callGemini({
         systemInstruction: { parts: [{ text: systemPrompt(as_of, state) }] },
         contents,
