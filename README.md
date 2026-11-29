@@ -1,8 +1,10 @@
 # CampusFest Growth Center — RISA Labs Growth APM Assignment
 
-**Author:** Abhishek Kumar, IIT (BHU) Varanasi
-**Challenge:** A — Attendee Growth · **City:** Bengaluru
-**Live app:** https://risa-growth-center-inky.vercel.app · **Strategy deck (3 slides):** PDF attached with this submission
+**Author:** Abhishek Kumar, IIT (BHU) Varanasi  
+**Challenge:** A — Attendee Growth · **City:** Bengaluru  
+**Live app:** https://risa-growth-center-inky.vercel.app  
+**GitHub:** https://github.com/23abhishek2024/risa-growth-center  
+**Strategy deck (3 slides):** PDF in the submission zip
 
 ---
 
@@ -36,6 +38,7 @@ The cleaning rules come from the dataset's own field guide:
 | Daily reach/impressions are anonymous events | never summed as unique people |
 
 **Key definitions**
+
 - *Identified* = distinct external people first seen by that date (attributed to their first-source campaign; walk-ins have none).
 - *Registered* = distinct external people with a registration (by acquisition campaign).
 - *Visitor* = distinct external person with an admitted + verified check-in. Attributed to the registration's campaign. No registration = walk-in.
@@ -62,10 +65,12 @@ Detected shifts (change-point on daily clicks): Paid Social −65% from 10 Mar (
 Script: `scripts/model.py` (run `python3 scripts/model.py`).
 
 **Sourced facts**
+
 - Bengaluru Urban district has 1,106 colleges, the most of any district in India (AISHE 2021-22). Karnataka has the highest college density, 66 per lakh population (AISHE 2021-22, reported by PTI / Deccan Herald / Udayavani, Jan 2024).
 - Average enrolment per college in Karnataka is 413 (AISHE 2021-22, reported by Deccan Herald).
 
 **Assumptions** (labelled; not from data)
+
 - Addressable students ≈ 1,106 × 413 ≈ 4.57 lakh. P1 (clubs at colleges near the venue) ≈ 35% ≈ 1.6 lakh; P2 (all other students) ≈ 2.9 lakh.
 - Each channel keeps its 2025 cost per registration and show-up rate. When spend is scaled by a factor *s* > 1, cost per registration rises by *s*^0.25 (about +19% per doubling: diminishing returns).
 - Reminder flow adds +6 pts show-up (base) / +8 pts (stretch), capped at 95%.
