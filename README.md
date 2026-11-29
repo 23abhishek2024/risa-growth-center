@@ -2,7 +2,7 @@
 
 **Author:** Abhishek Kumar, IIT (BHU) Varanasi
 **Challenge:** A — Attendee Growth · **City:** Bengaluru
-**Live app:** `<add Vercel link>` · **Strategy deck (3 slides):** PDF attached with this submission
+**Live app:** https://risa-growth-center-inky.vercel.app · **Strategy deck (3 slides):** PDF attached with this submission
 
 ---
 
